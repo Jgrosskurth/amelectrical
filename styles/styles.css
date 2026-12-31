@@ -334,6 +334,11 @@ main > .section {
   padding: 72px 0;
 }
 
+/* sections left empty once page metadata is read */
+main > .section:empty {
+  display: none;
+}
+
 main > .section > div {
   max-width: calc(var(--content-width) + 2 * var(--gutter));
   margin: 0 auto;
