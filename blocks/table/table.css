@@ -1,0 +1,28 @@
+.table .table-scroll {
+  overflow-x: auto;
+}
+
+.table table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 14px;
+  border-bottom: 2px solid var(--ink);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table th {
+  background: var(--ink);
+  color: #fff;
+  font: 800 italic 20px var(--display);
+  text-transform: uppercase;
+}
+
+main .section.dark .table td {
+  border-color: #3a3a3e;
+}

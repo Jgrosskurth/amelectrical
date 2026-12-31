@@ -1,0 +1,85 @@
+.service-areas .service-areas-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.service-areas .service-areas-tabs button {
+  padding: 8px 18px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 800 italic 18px var(--display);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.service-areas .service-areas-tabs button[aria-pressed='true'] {
+  background: var(--ink);
+  color: #fff;
+}
+
+.service-areas .service-areas-finder {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.service-areas label {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  max-width: 340px;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.service-areas input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+  font-size: 17px;
+}
+
+.service-areas .service-areas-msg {
+  min-height: 1.5em;
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.service-areas .service-areas-towns {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+}
+
+.service-areas .service-areas-towns li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  font-weight: 600;
+}
+
+.service-areas .service-areas-towns li span {
+  color: var(--steel);
+  font-weight: 500;
+  font-size: 14px;
+}
+
+main .section > .service-areas-wrapper + .default-content-wrapper {
+  margin-top: 20px;
+}
