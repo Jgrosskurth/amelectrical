@@ -1,0 +1,49 @@
+main > .section.trust-container {
+  padding: 0;
+}
+
+.trust {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: -52px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+}
+
+.trust .trust-item {
+  display: grid;
+  gap: 2px;
+  align-content: start;
+  padding: 20px 18px;
+  border-right: 2px solid var(--ink);
+}
+
+.trust .trust-item:last-child {
+  border-right: 0;
+}
+
+.trust strong {
+  font: 900 italic 24px/1 var(--display);
+  text-transform: uppercase;
+}
+
+.trust span {
+  font-size: 15px;
+  color: var(--steel);
+}
+
+@media (width <= 820px) {
+  .trust {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .trust .trust-item:nth-child(2n) {
+    border-right: 0;
+  }
+
+  .trust .trust-item:nth-child(-n + 2) {
+    border-bottom: 2px solid var(--ink);
+  }
+}

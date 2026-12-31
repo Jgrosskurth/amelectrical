@@ -1,27 +1,130 @@
-.cards > ul {
+.cards .cards-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(257px, 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
 }
 
-.cards > ul > li {
-  border: 1px solid #dadada;
-  background-color: var(--background-color);
+/* bordered card */
+.cards .cards-card {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 26px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
 }
 
 .cards .cards-card-body {
-  margin: 16px;
+  display: grid;
+  gap: 10px;
+  align-content: start;
 }
 
-.cards .cards-card-image {
-  line-height: 0;
+.cards .cards-card-body ul {
+  margin-top: 4px;
 }
 
-.cards > ul > li img {
+.cards .cards-card-image img {
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
+}
+
+/* icon tile with a clipped corner */
+.cards .cards-card-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--ink);
+  clip-path: polygon(0 0, 100% 0, 100% 70%, 70% 100%, 0 100%);
+}
+
+.cards .cards-card-icon .icon {
+  width: 24px;
+  height: 24px;
+}
+
+.cards a.cards-card-more {
+  margin-top: 6px;
+  display: inline-block;
+  font: 800 italic 18px var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* projects: photo, tag, title, text — no card border */
+.cards.projects .cards-card {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.cards.projects .cards-card-image {
+  border: 2px solid var(--ink);
+}
+
+.cards.projects .cards-card-placeholder {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  background: repeating-linear-gradient(135deg, #1d1d20 0 14px, #232326 14px 28px);
+  color: #9b9ba2;
+  font: 600 14px var(--body);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.cards.projects .cards-card-tag {
+  justify-self: start;
+  padding: 3px 10px;
+  background: var(--ink);
+  color: #fff;
+  font: 600 13px var(--body);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* steps: numbered process with a heavy top rule */
+.cards.steps .cards-list {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  counter-reset: step;
+}
+
+.cards.steps .cards-card {
+  padding: 14px 0 0;
+  border: 0;
+  border-top: 6px solid var(--ink);
+  background: none;
+  gap: 0;
+  counter-increment: step;
+}
+
+.cards.steps .cards-card::before {
+  content: '0' counter(step);
+  font: 900 italic 40px var(--display);
+  color: var(--steel);
+}
+
+.cards.steps .cards-card-body {
+  gap: 0;
+}
+
+/* cards on dark sections */
+main .section.dark .cards .cards-card {
+  background: var(--ink-2);
+  border-color: #3a3a3e;
+}
+
+main .section.dark .cards.projects .cards-card {
+  background: none;
+}
+
+main .section.dark .cards.steps .cards-card {
+  border-color: var(--bolt);
+  background: none;
 }

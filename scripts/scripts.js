@@ -10,6 +10,9 @@ import {
   loadSections,
   loadCSS,
   buildBlock,
+  readBlockConfig,
+  toCamelCase,
+  toClassName,
 } from './aem.js';
 
 if (window.trustedTypes && window.trustedTypes.createPolicy) {
@@ -143,6 +146,138 @@ function decorateButtons(main) {
 }
 
 /**
+ * Applies Section Metadata: "Style" values become section classes (dark, silver, cut,
+ * split, narrow), other keys become data attributes. The metadata table is then removed.
+ * @param {Element} main The container element
+ */
+function decorateSectionMetadata(main) {
+  main.querySelectorAll(':scope > .section .section-metadata').forEach((meta) => {
+    const section = meta.closest('.section');
+    const config = readBlockConfig(meta);
+    Object.entries(config).forEach(([key, value]) => {
+      if (key === 'style') {
+        String(value).split(',').map((s) => toClassName(s.trim())).filter(Boolean)
+          .forEach((cls) => section.classList.add(cls));
+      } else {
+        section.dataset[toCamelCase(key)] = value;
+      }
+    });
+    const wrapper = meta.parentElement;
+    if (wrapper && wrapper !== section && wrapper.children.length === 1) wrapper.remove();
+    else meta.remove();
+  });
+}
+
+/**
+ * Path of a site-wide fragment (nav, footer). In the local workspace preview, pages live
+ * under /content, so fragments are read from there too.
+ * @param {string} name fragment name
+ * @returns {string} fragment path
+ */
+export function fragmentPath(name) {
+  const base = window.location.pathname.startsWith('/content/') ? '/content' : '';
+  return `${base}/${name}`;
+}
+
+/**
+ * Wraps button labels so the slanted button shape can keep its text upright,
+ * and groups consecutive buttons into a row.
+ * @param {Element} main The container element
+ */
+function decorateButtonGroups(main) {
+  main.querySelectorAll('a.button').forEach((a) => {
+    if (a.querySelector(':scope > span')) return;
+    const span = document.createElement('span');
+    span.append(...a.childNodes);
+    a.append(span);
+  });
+  main.querySelectorAll('p.button-wrapper').forEach((p) => {
+    if (p.parentElement.classList.contains('button-group')) return;
+    const group = document.createElement('div');
+    group.className = 'button-group';
+    p.before(group);
+    let next = p;
+    while (next && next.matches && next.matches('p.button-wrapper')) {
+      const following = next.nextElementSibling;
+      group.append(next);
+      next = following;
+    }
+  });
+}
+
+const isPlainParagraph = (el) => el && el.tagName === 'P'
+  && !el.classList.length && !el.querySelector('a, img, picture, .icon');
+
+/**
+ * Applies the design's text treatments, based on how authors format content:
+ * - a short paragraph right before a heading or quote is an eyebrow
+ * - the paragraph right after an h1/h2 is lead text (unless more paragraphs follow)
+ * - a paragraph of stars is a rating
+ * - a paragraph set entirely in italics is a fine-print note
+ * - a paragraph holding only a phone link shows a big phone number
+ * - a list whose items all start in bold is a set of credential badges
+ * @param {Element} main The container element
+ */
+function decorateTypography(main) {
+  main.querySelectorAll('p').forEach((p) => {
+    const text = p.textContent.trim();
+    if (/^[★☆]+$/.test(text)) {
+      p.classList.add('stars');
+      p.setAttribute('aria-label', `${(text.match(/★/g) || []).length} out of ${text.length} stars`);
+      return;
+    }
+    const only = p.children.length === 1 ? p.firstElementChild : null;
+    if (only && only.tagName === 'EM' && !only.querySelector('a') && only.textContent.trim() === text) {
+      p.classList.add('sample');
+      return;
+    }
+    if (only && only.tagName === 'A' && only.getAttribute('href')?.startsWith('tel:')
+      && !only.classList.contains('button') && only.textContent.trim() === text) {
+      p.classList.add('big-phone');
+      return;
+    }
+    // trailing italic phrase inside running text, e.g. "info@example.com (placeholders)"
+    p.querySelectorAll(':scope > em').forEach((em) => {
+      if (!em.querySelector('a') && em.textContent.trim() !== text) em.classList.add('sample');
+    });
+  });
+
+  main.querySelectorAll('p').forEach((p) => {
+    const next = p.nextElementSibling;
+    if (isPlainParagraph(p) && next && /^(H1|H2|BLOCKQUOTE)$/.test(next.tagName)
+      && p.textContent.trim().length <= 60) {
+      p.classList.add('eyebrow');
+    }
+  });
+
+  main.querySelectorAll('h1, h2').forEach((h) => {
+    const p = h.nextElementSibling;
+    if (!isPlainParagraph(p)) return;
+    if (isPlainParagraph(p.nextElementSibling)) return;
+    p.classList.add('lead');
+  });
+
+  main.querySelectorAll('ul').forEach((ul) => {
+    const items = [...ul.children];
+    const startsBold = (li) => {
+      const strong = li.firstElementChild;
+      return strong?.tagName === 'STRONG'
+        && li.textContent.trimStart().startsWith(strong.textContent.trim());
+    };
+    if (!items.length || !items.every(startsBold)) return;
+    ul.classList.add('badges');
+    items.forEach((li) => {
+      const strong = li.firstElementChild;
+      const note = li.textContent.trim().slice(strong.textContent.trim().length).trim();
+      if (!note) return;
+      const small = document.createElement('small');
+      small.textContent = note;
+      li.replaceChildren(strong, small);
+    });
+  });
+}
+
+/**
  * Decorates the main element.
  * @param {Element} main The main element
  */
@@ -151,8 +286,11 @@ export function decorateMain(main) {
   decorateIcons(main);
   buildAutoBlocks(main);
   decorateSections(main);
+  decorateSectionMetadata(main);
   decorateBlocks(main);
   decorateButtons(main);
+  decorateButtonGroups(main);
+  decorateTypography(main);
 }
 
 /**

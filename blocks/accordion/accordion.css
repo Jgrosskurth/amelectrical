@@ -1,0 +1,36 @@
+.accordion details {
+  padding: 18px 0;
+  border-top: 2px solid var(--ink);
+}
+
+.accordion details:last-of-type {
+  border-bottom: 2px solid var(--ink);
+}
+
+.accordion summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  list-style: none;
+  font: 800 italic 24px var(--display);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+.accordion summary::after {
+  content: '+';
+  font-size: 30px;
+  line-height: 0.8;
+}
+
+.accordion details[open] summary::after {
+  content: '\2212';
+}
+
+.accordion .accordion-item-body > * {
+  margin-top: 10px;
+}
