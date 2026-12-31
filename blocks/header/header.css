@@ -41,6 +41,25 @@ header .header-topbar strong {
   font-weight: 600;
 }
 
+/* phones: one line — lead-in on the left, call link on the right */
+@media (width <= 700px) {
+  header .header-topbar .header-inner {
+    flex-wrap: nowrap;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  header .header-topbar p:first-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  header .header-topbar .header-topbar-more {
+    display: none;
+  }
+}
+
 header .header-bar {
   position: relative;
   background: var(--ink);

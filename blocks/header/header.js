@@ -75,6 +75,18 @@ export default async function decorate(block) {
   topInner.className = 'header-inner';
   topSection?.querySelectorAll('p').forEach((p) => {
     p.className = '';
+    // plain text after the bold lead-in (e.g. "across Nassau and Suffolk") is dropped on
+    // small screens so the top bar stays on one line
+    const lead = p.querySelector(':scope > strong');
+    if (lead && !p.querySelector('a')) {
+      const rest = [...p.childNodes].filter((n) => n !== lead && n.textContent.trim());
+      if (rest.length) {
+        const more = document.createElement('span');
+        more.className = 'header-topbar-more';
+        more.append(' ', ...[...p.childNodes].filter((n) => n !== lead));
+        p.replaceChildren(lead, more);
+      }
+    }
     topInner.append(p);
   });
   topbar.append(topInner);
